@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}
+Home | HirePrep AI
+{% endblock %}
+
+{% block content %}
+
+<h2>Welcome to HirePrep AI</h2>
+
+<p>
+    Practice AI-powered mock interviews, improve your confidence,
+    and get instant feedback on your interview performance.
+</p>
+
+<p>
+    Upload your resume, start an interview, and prepare for your dream job.
+</p>
+
+<a href="{{ url_for('register') }}">
+    <button>Get Started</button>
+</a>
+
+<a href="{{ url_for('login') }}">
+    <button>Login</button>
+</a>
+
+{% endblock %}

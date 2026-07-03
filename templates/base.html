@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HirePrep AI{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+
+    <h1>HirePrep AI</h1>
+
+    <nav>
+        <a href="{{ url_for('index') }}">Home</a> |
+        <a href="{{ url_for('login') }}">Login</a> |
+        <a href="{{ url_for('register') }}">Register</a>
+    </nav>
+
+    <hr>
+
+</header>
+
+<!-- Flash Messages -->
+
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <div style="background:#d4edda;
+                    color:#155724;
+                    padding:10px;
+                    margin-bottom:20px;
+                    border:1px solid #c3e6cb;
+                    border-radius:5px;">
+
+            {% for message in messages %}
+
+                <p>{{ message }}</p>
+
+            {% endfor %}
+
+        </div>
+    {% endif %}
+{% endwith %}
+
+<main>
+
+    {% block content %}
+
+    {% endblock %}
+
+</main>
+
+<hr>
+
+<footer>
+
+    <p>&copy; 2026 HirePrep AI</p>
+
+</footer>
+
+</body>
+</html>
