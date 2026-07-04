@@ -1,9 +1,12 @@
+import os
+import uuid
 from flask import (Flask, render_template, request, redirect, url_for, flash)
+from werkzeug.utils import secure_filename
 from config import Config
 from flask import session
 from utils.db import get_db_connection
-from utils.auth import hash_password
-from utils.auth import verify_password
+from utils.auth import hash_password,verify_password
+from utils.helpers import allowed_file
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = Config.SECRET_KEY
@@ -159,5 +162,64 @@ def logout():
 
     return redirect(url_for("login"))
 
+@app.route("/setup", methods=["GET", "POST"])
+def setup():
+
+    if "user_id" not in session:
+
+        flash("Please login first.")
+
+        return redirect(url_for("login"))
+
+    if request.method == "GET":
+
+        return render_template("setup.html")
+
+        # Read text fields
+    role = request.form["role"]
+    experience = request.form["experience"]
+    difficulty = request.form["difficulty"]
+    questions = request.form["questions"]
+ # Read uploaded PDF
+    resume = request.files["resume"]
+    # Check if user selected a file
+    if resume.filename == "":
+        flash("Please select a PDF resume.")
+        return redirect(url_for("setup"))
+    # Validate file extension
+    if not allowed_file(resume.filename):
+        flash("Only PDF files are allowed.")
+        return redirect(url_for("setup"))
+    filename = f"{uuid.uuid4()}_{secure_filename(resume.filename)}"
+    upload_folder = os.path.join("static", "uploads")
+    file_path = os.path.join(upload_folder, filename)
+
+    # Save PDF
+    resume.save(file_path)
+
+    print("Resume saved successfully.")
+    print("Saved at:", file_path)
+
+    # Temporary testing
+    print("Role:", role)
+    print("Experience:", experience)
+    print("Difficulty:", difficulty)
+    print("Questions:", questions)
+    print("Uploaded File:", resume.filename)
+    flash("Interview setup completed successfully.")
+
+    return redirect(url_for("interview"))
+
+    
+@app.route("/interview")
+def interview():
+
+    # User must be logged in
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    return render_template("interview.html")
+    
+   
 if __name__ == "__main__":
     app.run(debug=True)

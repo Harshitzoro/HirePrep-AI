@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}
+Interview
+{% endblock %}
+
+{% block content %}
+
+<h2>Interview Started 🎤</h2>
+
+<p>
+    Your interview setup has been completed successfully.
+</p>
+
+<p>
+    AI interview questions will appear here in Day 3.
+</p>
+
+<a href="{{ url_for('dashboard') }}">
+    Back to Dashboard
+</a>
+
+{% endblock %}

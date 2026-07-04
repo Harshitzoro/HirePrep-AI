@@ -6,9 +6,45 @@ Dashboard
 
 {% block content %}
 
-<h2>Welcome, {{ session["name"] }}!</h2>
+<h2>Dashboard</h2>
 
-<p>You have successfully logged in to HirePrep AI.</p>
+<h3>Welcome, {{ session["name"] }} 👋</h3>
+
+<hr>
+
+<h3>Your Statistics</h3>
+
+<div>
+
+    <p>
+        <strong>Total Interviews:</strong> 0
+    </p>
+
+    <p>
+        <strong>Average Score:</strong> 0%
+    </p>
+
+    <p>
+        <strong>Best Score:</strong> 0%
+    </p>
+
+</div>
+
+<hr>
+
+<h3>Recent Interviews</h3>
+
+<p>No interviews completed yet.</p>
+
+<br>
+
+<a href="{{ url_for('setup') }}">
+    <button>
+        Start Mock Interview
+    </button>
+</a>
+
+<br><br>
 
 <a href="{{ url_for('logout') }}">
     Logout

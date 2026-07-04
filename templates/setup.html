@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}
+Interview Setup
+{% endblock %}
+
+{% block content %}
+
+<h2>Interview Setup</h2>
+
+<form method="POST"
+      enctype="multipart/form-data">
+
+    <label>Job Role</label>
+
+    <select name="role">
+
+        <option>Software Engineer</option>
+
+        <option>Frontend Developer</option>
+
+        <option>Backend Developer</option>
+
+        <option>Full Stack Developer</option>
+
+        <option>Data Analyst</option>
+
+        <option>AI Engineer</option>
+
+        <option>Cyber Security Analyst</option>
+
+        <option>DevOps Engineer</option>
+
+    </select>
+
+    <br><br>
+
+    <label>Experience</label>
+
+    <select name="experience">
+
+        <option>Fresher</option>
+
+        <option>0-1 Years</option>
+
+        <option>2-3 Years</option>
+
+        <option>4-6 Years</option>
+
+        <option>Experienced</option>
+
+    </select>
+
+    <br><br>
+
+    <label>Difficulty</label>
+
+    <select name="difficulty">
+
+        <option>Easy</option>
+
+        <option>Medium</option>
+
+        <option>Hard</option>
+
+    </select>
+
+    <br><br>
+
+    <label>Questions</label>
+
+    <select name="questions">
+
+        <option>5</option>
+
+        <option>10</option>
+
+        <option>15</option>
+
+    </select>
+
+    <br><br>
+
+    <label>Resume (PDF)</label>
+
+    <input
+        type="file"
+        name="resume"
+        accept=".pdf"
+        required>
+
+    <br><br>
+
+    <button>
+
+        Start Interview
+
+    </button>
+
+</form>
+
+{% endblock %}
