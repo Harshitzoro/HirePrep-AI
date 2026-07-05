@@ -4,10 +4,10 @@ from flask import (Flask, render_template, request, redirect, url_for, flash)
 from werkzeug.utils import secure_filename
 from config import Config
 from flask import session
-from utils.db import get_db_connection
+from utils.db import (get_db_connection,save_interview_result)
 from utils.auth import hash_password,verify_password
 from utils.helpers import allowed_file
-from utils.gemini import generate_interview_questions
+from utils.gemini import (generate_interview_questions,generate_interview_evaluation)
 from utils.pdf_reader import extract_text_from_pdf
 
 app = Flask(__name__)
@@ -204,8 +204,6 @@ def setup():
 
     # Extract text from uploaded resume
     resume_text = extract_text_from_pdf(file_path)
-    # Store resume text inside interview session
-    session["interview"]["resume_text"] = resume_text
     # Generate AI interview questions
     questions = generate_interview_questions(
         resume_text=resume_text,
@@ -214,35 +212,19 @@ def setup():
         difficulty=difficulty,
         question_count=question_count
     )
-    session["interview"]["questions"] = questions
-    session["interview"]["current_question"] = 0
-    session["interview"]["answers"] = []
     
-
-    # print("\n========== RESUME TEXT ==========\n")
-    # print(resume_text)
-    # print("\n=================================\n")
-
-    # Temporary testing
-    # print("Role:", role)
-    # print("Experience:", experience)
-    # print("Difficulty:", difficulty)
-    # print("Questions:", questions)
-    # print("Uploaded File:", resume.filename)
-
-    # ----------------------------
-    # Save Interview Configuration
-    # ----------------------------
+    # Save interview configuration in session
     session["interview"] = {
-    "role": role,
-    "experience": experience,
-    "difficulty": difficulty,
-    "question_count": question_count,
-    "resume_text": resume_text,
-    "questions": questions,
-    "current_question": 0,
-    "answers": []
+        "role": role,
+        "experience": experience,
+        "difficulty": difficulty,
+        "question_count": question_count,
+        "resume_text": resume_text,
+        "questions": questions,
+        "current_question": 0,
+        "answers": []
     }
+    
     session.modified = True
 
     flash("Interview setup completed successfully.")
@@ -295,8 +277,37 @@ def interview():
         session.modified = True
 
         if session["interview"]["current_question"] >= len(session["interview"]["questions"]):
-            flash("Interview completed successfully!")
-            return redirect(url_for("result"))
+           evaluation = generate_interview_evaluation(
+               resume_text=session["interview"]["resume_text"],
+               role=session["interview"]["role"],
+               experience=session["interview"]["experience"],
+               difficulty=session["interview"]["difficulty"],
+               questions=session["interview"]["questions"],
+               answers=[
+                   item["answer"]
+                   for item in session["interview"]["answers"]
+               ]
+           )
+        #    print("Evaluation received:")
+        #    print(evaluation)
+       
+           save_interview_result(
+               user_id=session["user_id"],
+               role=session["interview"]["role"],
+               experience=session["interview"]["experience"],
+               score=evaluation["score"],
+               feedback=evaluation["feedback"]
+           )
+       
+           session["interview"]["evaluation"] = evaluation
+           #    print("Session keys:")
+           #    print(session["interview"].keys())
+       
+           session.modified = True
+       
+           flash("Interview completed successfully!")
+       
+           return redirect(url_for("result"))
         return redirect(url_for("interview"))
     
 
@@ -317,42 +328,40 @@ def interview():
     
 @app.route("/result")
 def result():
-
     if "user_id" not in session:
         flash("Please login first.")
         return redirect(url_for("login"))
-
     if "interview" not in session:
         flash("No interview found.")
         return redirect(url_for("dashboard"))
-    
     interview_summary = {
-    "name": session["name"],
-    "role": session["interview"]["role"],
-    "experience": session["interview"]["experience"],
-    "difficulty": session["interview"]["difficulty"],
-    "question_count": session["interview"]["question_count"],
-    "answers": session["interview"]["answers"]
+        "name": session["name"],
+        "role": session["interview"]["role"],
+        "experience": session["interview"]["experience"],
+        "difficulty": session["interview"]["difficulty"],
+        "question_count": session["interview"]["question_count"],
+        "answers": session["interview"]["answers"]
     }
-
+    evaluation = session["interview"]["evaluation"]
+    if "evaluation" not in session["interview"]:
+        flash("Interview evaluation not found. Please complete a new interview.")
+        return redirect(url_for("setup"))
     return render_template(
         "result.html",
-        interview=interview_summary
+        interview=interview_summary,
+        evaluation=evaluation
     )
+
 @app.route("/new_interview")
 def new_interview():
 
     if "user_id" not in session:
         flash("Please login first.")
         return redirect(url_for("login"))
-
     session.pop("interview", None)
-
     flash("Start a new interview.")
-
     # print(session["interview"])
-
     return redirect(url_for("setup"))
- 
+
 if __name__ == "__main__":
     app.run(debug=True)

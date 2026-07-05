@@ -49,6 +49,58 @@ Interview Result
 
 <hr>
 
+<h2>🤖 AI Evaluation</h2>
+
+<div class="card mb-4">
+
+    <div class="card-body">
+
+        <h4>
+            Overall Score:
+            <span class="badge bg-success">
+                {{ evaluation.score }}/100
+            </span>
+        </h4>
+
+        <hr>
+
+        <h5>✅ Strengths</h5>
+
+        <ul>
+
+            {% for strength in evaluation.strengths %}
+
+                <li>{{ strength }}</li>
+
+            {% endfor %}
+
+        </ul>
+
+        <h5>⚠️ Areas for Improvement</h5>
+
+        <ul>
+
+            {% for weakness in evaluation.weaknesses %}
+
+                <li>{{ weakness }}</li>
+
+            {% endfor %}
+
+        </ul>
+
+        <h5>📝 Overall Feedback</h5>
+
+        <div class="alert alert-info">
+
+            {{ evaluation.feedback }}
+
+        </div>
+
+    </div>
+
+</div>
+<hr>
+
 <h2>Interview Questions & Answers</h2>
 
 <p>
