@@ -7,17 +7,11 @@ from flask import session
 from utils.db import get_db_connection
 from utils.auth import hash_password,verify_password
 from utils.helpers import allowed_file
+from utils.gemini import generate_interview_questions
+from utils.pdf_reader import extract_text_from_pdf
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = Config.SECRET_KEY
-
-INTERVIEW_QUESTIONS = [
-    "Tell me about yourself.",
-    "What are your greatest strengths?",
-    "Why do you want to work in this role?",
-    "Describe a challenging project you worked on.",
-    "Where do you see yourself in five years?"
-]
 
 @app.route("/")
 def index():
@@ -187,7 +181,7 @@ def setup():
     role = request.form["role"]
     experience = request.form["experience"]
     difficulty = request.form["difficulty"]
-    questions = request.form["questions"]
+    question_count = int(request.form["questions"])
  # Read uploaded PDF
     resume = request.files["resume"]
     # Check if user selected a file
@@ -208,12 +202,33 @@ def setup():
     print("Resume saved successfully.")
     print("Saved at:", file_path)
 
+    # Extract text from uploaded resume
+    resume_text = extract_text_from_pdf(file_path)
+    # Store resume text inside interview session
+    session["interview"]["resume_text"] = resume_text
+    # Generate AI interview questions
+    questions = generate_interview_questions(
+        resume_text=resume_text,
+        role=role,
+        experience=experience,
+        difficulty=difficulty,
+        question_count=question_count
+    )
+    session["interview"]["questions"] = questions
+    session["interview"]["current_question"] = 0
+    session["interview"]["answers"] = []
+    
+
+    # print("\n========== RESUME TEXT ==========\n")
+    # print(resume_text)
+    # print("\n=================================\n")
+
     # Temporary testing
-    print("Role:", role)
-    print("Experience:", experience)
-    print("Difficulty:", difficulty)
-    print("Questions:", questions)
-    print("Uploaded File:", resume.filename)
+    # print("Role:", role)
+    # print("Experience:", experience)
+    # print("Difficulty:", difficulty)
+    # print("Questions:", questions)
+    # print("Uploaded File:", resume.filename)
 
     # ----------------------------
     # Save Interview Configuration
@@ -222,13 +237,13 @@ def setup():
     "role": role,
     "experience": experience,
     "difficulty": difficulty,
-    "question_count": int(questions),
-
-    "questions": INTERVIEW_QUESTIONS,
+    "question_count": question_count,
+    "resume_text": resume_text,
+    "questions": questions,
     "current_question": 0,
     "answers": []
     }
-    
+    session.modified = True
 
     flash("Interview setup completed successfully.")
     # print("\n===== Interview Session =====")
@@ -338,6 +353,6 @@ def new_interview():
     # print(session["interview"])
 
     return redirect(url_for("setup"))
-   
+ 
 if __name__ == "__main__":
     app.run(debug=True)
