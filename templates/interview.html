@@ -6,18 +6,42 @@ Interview
 
 {% block content %}
 
-<h2>Interview Started 🎤</h2>
+<h2>Mock Interview</h2>
+
+<hr>
+
+<h3>
+Question {{ question_number }} of {{ total_questions }}
+</h3>
 
 <p>
-    Your interview setup has been completed successfully.
+
+<strong>
+
+{{ question }}
+
+</strong>
+
 </p>
 
-<p>
-    AI interview questions will appear here in Day 3.
-</p>
+<form method="POST">
 
-<a href="{{ url_for('dashboard') }}">
-    Back to Dashboard
-</a>
+<textarea
+name="answer"
+rows="8"
+cols="70"
+placeholder="Type your answer here..."
+required>
+</textarea>
+
+<br><br>
+
+<button type="submit">
+
+Next Question
+
+</button>
+
+</form>
 
 {% endblock %}

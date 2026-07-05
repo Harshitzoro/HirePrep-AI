@@ -24,3 +24,69 @@ footer{
     margin-top:40px;
     text-align:center;
 }
+/* ===========================
+   General Page Styling
+=========================== */
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f5f7fa;
+    margin: 0;
+    padding: 20px;
+}
+
+h1,
+h2,
+h3 {
+    color: #2c3e50;
+}
+
+hr {
+    margin: 20px 0;
+}
+
+/* ===========================
+   Result Cards
+=========================== */
+
+.result-card {
+    background: white;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.answer-box {
+    background-color: #f8f9fa;
+    border-left: 5px solid #0d6efd;
+    padding: 15px;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+
+/* ===========================
+   Buttons
+=========================== */
+
+.btn {
+    padding: 10px 20px;
+    background-color: #0d6efd;
+    color: white;
+    text-decoration: none;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background-color: #0b5ed7;
+}
+
+/* ===========================
+   Button Container
+=========================== */
+
+.button-group {
+    margin-top: 40px;
+}

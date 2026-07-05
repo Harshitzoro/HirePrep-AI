@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}
+Interview Result
+{% endblock %}
+
+{% block content %}
+
+<h1>Interview Completed 🎉</h1>
+
+<hr>
+
+<h2>Interview Summary</h2>
+
+<p>
+    <strong>Candidate:</strong>
+    {{ interview.name }}
+</p>
+
+<p>
+    <strong>Job Role:</strong>
+    {{ interview.role }}
+</p>
+
+<p>
+    <strong>Experience:</strong>
+    {{ interview.experience }}
+</p>
+
+<p>
+    <strong>Difficulty:</strong>
+    {{ interview.difficulty }}
+</p>
+
+<p>
+    <strong>Questions Selected:</strong>
+    {{ interview.question_count }}
+</p>
+
+<p>
+    <strong>Questions Answered:</strong>
+    {{ interview.answers|length }}
+</p>
+
+<p>
+    <strong>Status:</strong>
+    Completed
+</p>
+
+<hr>
+
+<h2>Interview Questions & Answers</h2>
+
+<p>
+    Below are all your responses from this interview.
+</p>
+
+<hr>
+
+{% for item in interview.answers %}
+
+<div class="result-card">
+
+    <h3>Question {{ loop.index }}</h3>
+
+    <p>
+        <strong>{{ item.question }}</strong>
+    </p>
+
+    <br>
+
+    <label>
+        <strong>Your Answer</strong>
+    </label>
+
+    <div class="answer-box">
+        {{ item.answer }}
+    </div>
+
+</div>
+
+{% endfor %}
+
+<div class="button-group">
+
+    <a href="{{ url_for('dashboard') }}">
+        <button class="btn">
+            🏠 Dashboard
+        </button>
+    </a>
+
+    &nbsp;&nbsp;
+
+    <a href="{{ url_for('new_interview') }}">
+        <button class="btn">
+            🎤 New Interview
+        </button>
+    </a>
+
+</div>
+
+{% endblock %}

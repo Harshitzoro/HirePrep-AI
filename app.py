@@ -11,6 +11,14 @@ from utils.helpers import allowed_file
 app = Flask(__name__)
 app.config["SECRET_KEY"] = Config.SECRET_KEY
 
+INTERVIEW_QUESTIONS = [
+    "Tell me about yourself.",
+    "What are your greatest strengths?",
+    "Why do you want to work in this role?",
+    "Describe a challenging project you worked on.",
+    "Where do you see yourself in five years?"
+]
+
 @app.route("/")
 def index():
 
@@ -206,20 +214,130 @@ def setup():
     print("Difficulty:", difficulty)
     print("Questions:", questions)
     print("Uploaded File:", resume.filename)
-    flash("Interview setup completed successfully.")
 
-    return redirect(url_for("interview"))
+    # ----------------------------
+    # Save Interview Configuration
+    # ----------------------------
+    session["interview"] = {
+    "role": role,
+    "experience": experience,
+    "difficulty": difficulty,
+    "question_count": int(questions),
 
+    "questions": INTERVIEW_QUESTIONS,
+    "current_question": 0,
+    "answers": []
+    }
     
-@app.route("/interview")
+
+    flash("Interview setup completed successfully.")
+    # print("\n===== Interview Session =====")
+    # print(session["interview"]["questions"])
+    # print(session["interview"]["current_question"])
+    # print(session["interview"]["answers"])
+    # print("=============================\n")
+    
+    return redirect(url_for("interview"))
+    
+@app.route("/interview", methods=["GET", "POST"])
 def interview():
 
-    # User must be logged in
     if "user_id" not in session:
         flash("Please login first.")
         return redirect(url_for("login"))
-    return render_template("interview.html")
+
+    if "interview" not in session:
+        flash("Please start an interview first.")
+        return redirect(url_for("setup"))
+
+    # ----------------------------
+    # Read submitted answer
+    # ----------------------------
     
+    if request.method == "POST":
+    
+        answer = request.form["answer"]
+    
+        # Get current question
+        current_index = session["interview"]["current_question"]
+        current_question = session["interview"]["questions"][current_index]
+    
+        # Store answer
+        session["interview"]["answers"].append({
+            "question": current_question,
+            "answer": answer
+        })
+    
+        # print("\n===== STORED ANSWERS =====")
+    
+        # for item in session["interview"]["answers"]:
+        #     print(item)
+    
+        # print("==========================\n")
+
+        session["interview"]["current_question"] += 1
+
+        session.modified = True
+
+        if session["interview"]["current_question"] >= len(session["interview"]["questions"]):
+            flash("Interview completed successfully!")
+            return redirect(url_for("result"))
+        return redirect(url_for("interview"))
+    
+
+    current_index = session["interview"]["current_question"]
+
+    questions = session["interview"]["questions"]
+
+    current_question = questions[current_index]
+
+    total_questions = len(questions)
+
+    return render_template(
+        "interview.html",
+        question=current_question,
+        question_number=current_index + 1,
+        total_questions=total_questions
+    )
+    
+@app.route("/result")
+def result():
+
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+
+    if "interview" not in session:
+        flash("No interview found.")
+        return redirect(url_for("dashboard"))
+    
+    interview_summary = {
+    "name": session["name"],
+    "role": session["interview"]["role"],
+    "experience": session["interview"]["experience"],
+    "difficulty": session["interview"]["difficulty"],
+    "question_count": session["interview"]["question_count"],
+    "answers": session["interview"]["answers"]
+    }
+
+    return render_template(
+        "result.html",
+        interview=interview_summary
+    )
+@app.route("/new_interview")
+def new_interview():
+
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+
+    session.pop("interview", None)
+
+    flash("Start a new interview.")
+
+    # print(session["interview"])
+
+    return redirect(url_for("setup"))
    
 if __name__ == "__main__":
     app.run(debug=True)
