@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}
+Profile
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h1 class="text-center mb-4">
+        👤 My Profile
+    </h1>
+
+    <!-- User Information -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+
+            <h4>User Information</h4>
+
+        </div>
+
+        <div class="card-body">
+
+            <p>
+
+                <strong>Name:</strong>
+
+                {{ profile.full_name }}
+
+            </p>
+
+            <p>
+
+                <strong>Email:</strong>
+
+                {{ profile.email }}
+
+            </p>
+
+            <p>
+
+                <strong>Member Since:</strong>
+
+                {{ profile.member_since }}
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Statistics -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+
+            <h4>Interview Statistics</h4>
+
+        </div>
+
+        <div class="card-body">
+
+            <p>
+
+                <strong>Total Interviews:</strong>
+
+                {{ statistics.total_interviews }}
+
+            </p>
+
+            <p>
+
+                <strong>Average Score:</strong>
+
+                {{ statistics.average_score }}%
+
+            </p>
+
+            <p>
+            
+                <strong>Best Score:</strong>
+            
+                {% if statistics.best_score >= 80 %}
+            
+                    <span class="badge bg-success">
+                        {{ statistics.best_score }}%
+                    </span>
+            
+                {% elif statistics.best_score >= 60 %}
+            
+                    <span class="badge bg-warning text-dark">
+                        {{ statistics.best_score }}%
+                    </span>
+            
+                {% else %}
+            
+                    <span class="badge bg-danger">
+                        {{ statistics.best_score }}%
+                    </span>
+            
+                {% endif %}
+            
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="text-center">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="btn btn-primary">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

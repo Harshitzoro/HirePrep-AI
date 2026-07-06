@@ -57,9 +57,25 @@ Interview Result
 
         <h4>
             Overall Score:
+            {% if interview.score >= 80 %}
+            
             <span class="badge bg-success">
-                {{ evaluation.score }}/100
+                {{ interview.score }}/100
             </span>
+            
+            {% elif interview.score >= 60 %}
+            
+            <span class="badge bg-warning text-dark">
+                {{ interview.score }}/100
+            </span>
+            
+            {% else %}
+            
+            <span class="badge bg-danger">
+                {{ interview.score }}/100
+            </span>
+            
+            {% endif %}
         </h4>
 
         <hr>

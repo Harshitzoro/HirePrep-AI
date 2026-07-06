@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}
+Interview History
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h1 class="mb-4 text-center">
+        📜 Interview History
+    </h1>
+
+    {% if interviews %}
+
+        {% for interview in interviews %}
+
+        <div class="card mb-4 shadow-sm">
+
+            <div class="card-body">
+
+                <h4 class="card-title">
+                    {{ interview.interview_role }}
+                </h4>
+
+                <p class="mb-2">
+                    <strong>Experience:</strong>
+                    {{ interview.interview_level }}
+                </p>
+
+                <p class="mb-2">
+                    <strong>Score:</strong>
+
+                    <span class="badge bg-success">
+                        {{ interview.score }}/100
+                    </span>
+                </p>
+
+                <p class="mb-2">
+                    <strong>Date:</strong>
+                    {{ interview.interview_date }}
+                </p>
+
+                <hr>
+
+                <h5>AI Feedback</h5>
+
+                <p>
+                    {{ interview.feedback }}
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="alert alert-info text-center">
+
+            <h4>No Interview History Found</h4>
+
+            <p>
+                Complete your first interview to see it here.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <div class="text-center mt-4">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="btn btn-primary">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

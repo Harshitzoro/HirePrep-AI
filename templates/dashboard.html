@@ -14,19 +14,35 @@ Dashboard
 
 <h3>Your Statistics</h3>
 
-<div>
+<div class="card mb-4">
 
-    <p>
-        <strong>Total Interviews:</strong> 0
-    </p>
+    <div class="card-body">
 
-    <p>
-        <strong>Average Score:</strong> 0%
-    </p>
+        <p>
 
-    <p>
-        <strong>Best Score:</strong> 0%
-    </p>
+            <strong>Total Interviews:</strong>
+
+            {{ statistics.total_interviews }}
+
+        </p>
+
+        <p>
+
+            <strong>Average Score:</strong>
+
+            {{ statistics.average_score }}%
+
+        </p>
+
+        <p>
+
+            <strong>Best Score:</strong>
+
+            {{ statistics.best_score }}%
+
+        </p>
+
+    </div>
 
 </div>
 
@@ -34,20 +50,104 @@ Dashboard
 
 <h3>Recent Interviews</h3>
 
-<p>No interviews completed yet.</p>
+{% if recent_interviews %}
+
+    {% for interview in recent_interviews %}
+
+        <div class="card mb-3">
+
+            <div class="card-body">
+
+                <h5>
+
+                    {{ interview.interview_role }}
+
+                </h5>
+
+                <p>
+
+                    <strong>Experience:</strong>
+
+                    {{ interview.interview_level }}
+
+                </p>
+
+                <p>
+
+                    <strong>Score:</strong>
+
+                    {{ interview.score }}%
+
+                </p>
+
+                <p>
+
+                    <strong>Date:</strong>
+
+                    {{ interview.interview_date }}
+
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <div class="alert alert-info">
+
+        No interviews completed yet.
+
+    </div>
+
+{% endif %}
 
 <br>
 
-<a href="{{ url_for('setup') }}">
-    <button>
-        Start Mock Interview
-    </button>
-</a>
+<hr>
 
-<br><br>
+<h4>Interview</h4>
 
-<a href="{{ url_for('logout') }}">
-    Logout
-</a>
+<div class="d-grid gap-3 mb-4">
+
+    <a href="{{ url_for('setup') }}"
+       class="btn btn-primary">
+
+        🎤 Start Mock Interview
+
+    </a>
+
+    <a href="{{ url_for('history') }}"
+       class="btn btn-info">
+
+        📜 Interview History
+
+    </a>
+
+</div>
+
+<hr>
+
+<h4>Account</h4>
+
+<div class="d-grid gap-3">
+
+    <a href="{{ url_for('profile') }}"
+       class="btn btn-secondary">
+
+        👤 My Profile
+
+    </a>
+
+    <a href="{{ url_for('logout') }}"
+       class="btn btn-danger">
+
+        🚪 Logout
+
+    </a>
+
+</div>
 
 {% endblock %}

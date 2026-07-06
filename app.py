@@ -4,7 +4,8 @@ from flask import (Flask, render_template, request, redirect, url_for, flash)
 from werkzeug.utils import secure_filename
 from config import Config
 from flask import session
-from utils.db import (get_db_connection,save_interview_result)
+from utils.db import (get_db_connection,save_interview_result,get_interview_history,get_dashboard_statistics,
+                      get_recent_interviews,get_user_profile,get_profile_summary)
 from utils.auth import hash_password,verify_password
 from utils.helpers import allowed_file
 from utils.gemini import (generate_interview_questions,generate_interview_evaluation)
@@ -153,7 +154,32 @@ def dashboard():
 
         return redirect(url_for("login"))
 
-    return render_template("dashboard.html")
+    try:
+
+        statistics = get_dashboard_statistics(
+            session["user_id"]
+        )
+
+        interviews = get_interview_history(
+            session["user_id"]
+        )
+
+        recent_interviews = get_recent_interviews(
+            session["user_id"]
+        )
+
+        return render_template(
+            "dashboard.html",
+            statistics=statistics,
+            recent_interviews=recent_interviews
+        )
+
+    except Exception as e:
+
+        flash(f"Unable to load dashboard: {e}")
+
+        return redirect(url_for("login"))
+    
 
 @app.route("/logout")
 def logout():
@@ -362,6 +388,56 @@ def new_interview():
     flash("Start a new interview.")
     # print(session["interview"])
     return redirect(url_for("setup"))
+
+@app.route("/history")
+def history():
+
+    # User must be logged in
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+
+    try:
+        interviews = get_interview_history(session["user_id"])
+        if not interviews:
+            flash("You haven't completed any interviews yet.")
+
+        return render_template(
+            "history.html",
+            interviews=interviews
+        )
+
+    except Exception as e:
+        flash(f"Unable to load interview history: {e}")
+        return redirect(url_for("dashboard"))
+    
+@app.route("/profile")
+def profile():
+
+    # User must be logged in
+    if "user_id" not in session:
+
+        flash("Please login first.")
+
+        return redirect(url_for("login"))
+
+    try:
+
+        summary = get_profile_summary(
+            session["user_id"]
+        )
+
+        return render_template(
+            "profile.html",
+            profile=summary["profile"],
+            statistics=summary["statistics"]
+        )
+
+    except Exception as e:
+
+        flash(f"Unable to load profile: {e}")
+
+        return redirect(url_for("dashboard"))
 
 if __name__ == "__main__":
     app.run(debug=True)
