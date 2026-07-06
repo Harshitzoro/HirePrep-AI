@@ -1,29 +1,137 @@
 {% extends "base.html" %}
 
-{% block title %}Register{% endblock %}
+{% block title %}
+Register
+{% endblock %}
 
 {% block content %}
 
-<h2>Create Account</h2>
+<div class="row justify-content-center">
 
-<form method="POST">
+    <div class="col-md-6 col-lg-5">
 
-    <label>Full Name</label><br>
-    <input type="text" name="name" required><br><br>
+        <div class="card shadow-soft">
 
-    <label>Email</label><br>
-    <input type="email" name="email" required><br><br>
+            <div class="card-body p-5">
 
-    <label>Password</label><br>
-    <input type="password" name="password" required><br><br>
+                <div class="text-center mb-4">
 
-    <label>Confirm Password</label><br>
-    <input type="password" name="confirm_password" required><br><br>
+                    <img
+                        src="{{ url_for('static', filename='images/HirePrep_AI.png') }}"
+                        alt="HirePrep AI"
+                        width="120"
+                        class="mb-3">
 
-    <button type="submit">
-        Register
-    </button>
+                    <h2>
 
-</form>
+                        Create Account
+
+                    </h2>
+
+                    <p class="text-muted">
+
+                        Start practicing AI-powered interviews.
+
+                    </p>
+
+                </div>
+
+                <form method="POST">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Full Name
+
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            class="form-control"
+                            required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Email
+
+                        </label>
+
+                        <input
+                            type="email"
+                            name="email"
+                            class="form-control"
+                            required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Password
+
+                        </label>
+
+                        <input
+                            type="password"
+                            name="password"
+                            class="form-control"
+                            required>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label class="form-label">
+
+                            Confirm Password
+
+                        </label>
+
+                        <input
+                            type="password"
+                            name="confirm_password"
+                            class="form-control"
+                            required>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100">
+
+                        Register
+
+                    </button>
+
+                </form>
+
+                <hr>
+
+                <div class="text-center">
+
+                    Already have an account?
+
+                    <a href="{{ url_for('login') }}">
+
+                        Login
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
 
 {% endblock %}

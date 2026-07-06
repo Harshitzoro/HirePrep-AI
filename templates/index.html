@@ -1,28 +1,156 @@
 {% extends "base.html" %}
 
 {% block title %}
-Home | HirePrep AI
+Home
 {% endblock %}
 
 {% block content %}
 
-<h2>Welcome to HirePrep AI</h2>
+<div class="text-center py-5">
 
-<p>
-    Practice AI-powered mock interviews, improve your confidence,
-    and get instant feedback on your interview performance.
-</p>
+    <img
+        src="{{ url_for('static', filename='images/HirePrep_AI.png') }}"
+        alt="HirePrep AI"
+        width="180"
+        class="mb-4">
 
-<p>
-    Upload your resume, start an interview, and prepare for your dream job.
-</p>
+    <h1 class="display-5 fw-bold">
 
-<a href="{{ url_for('register') }}">
-    <button>Get Started</button>
-</a>
+        AI-Powered Mock Interview Platform
 
-<a href="{{ url_for('login') }}">
-    <button>Login</button>
-</a>
+    </h1>
+
+    <p class="lead text-muted mt-3">
+
+        Upload your resume, answer AI-generated interview questions,
+        and receive personalized feedback to improve your interview skills.
+
+    </p>
+
+    <div class="mt-4">
+
+        {% if session.get("user_id") %}
+
+            <a
+                href="{{ url_for('dashboard') }}"
+                class="btn btn-primary btn-lg me-2">
+
+                Go to Dashboard
+
+            </a>
+
+        {% else %}
+
+            <a
+                href="{{ url_for('register') }}"
+                class="btn btn-primary btn-lg me-2">
+
+                Get Started
+
+            </a>
+
+            <a
+                href="{{ url_for('login') }}"
+                class="btn btn-outline-primary btn-lg">
+
+                Login
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<hr class="my-5">
+
+<h2 class="text-center mb-5">
+
+    How It Works
+
+</h2>
+
+<div class="row text-center">
+
+    <div class="col-md-4">
+
+        <div class="card h-100 shadow-sm">
+
+            <div class="card-body">
+
+                <h1>📄</h1>
+
+                <h4>
+
+                    Upload Resume
+
+                </h4>
+
+                <p>
+
+                    Upload your resume to personalize interview questions.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card h-100 shadow-sm">
+
+            <div class="card-body">
+
+                <h1>🤖</h1>
+
+                <h4>
+
+                    AI Interview
+
+                </h4>
+
+                <p>
+
+                    Gemini AI generates interview questions based on your profile.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card h-100 shadow-sm">
+
+            <div class="card-body">
+
+                <h1>📊</h1>
+
+                <h4>
+
+                    Get Feedback
+
+                </h4>
+
+                <p>
+
+                    Receive an AI evaluation with score and improvement tips.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
 
 {% endblock %}

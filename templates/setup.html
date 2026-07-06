@@ -6,97 +6,221 @@ Interview Setup
 
 {% block content %}
 
-<h2>Interview Setup</h2>
+<div class="row justify-content-center">
 
-<form method="POST"
-      enctype="multipart/form-data">
+    <div class="col-lg-8">
 
-    <label>Job Role</label>
+        <div class="card shadow-soft">
 
-    <select name="role">
+            <div class="card-body p-5">
 
-        <option>Software Engineer</option>
+                <div class="text-center mb-4">
 
-        <option>Frontend Developer</option>
+                    <h2 class="fw-bold">
 
-        <option>Backend Developer</option>
+                        🎯 Configure Your Interview
 
-        <option>Full Stack Developer</option>
+                    </h2>
 
-        <option>Data Analyst</option>
+                    <p class="text-muted">
 
-        <option>AI Engineer</option>
+                        Customize your AI interview before getting started.
 
-        <option>Cyber Security Analyst</option>
+                    </p>
 
-        <option>DevOps Engineer</option>
+                </div>
 
-    </select>
+                <form method="POST"
+                      enctype="multipart/form-data">
 
-    <br><br>
+                    <!-- Job Role -->
 
-    <label>Experience</label>
+                    <!-- Job Role -->
+                    
+                    <div class="mb-4">
+                    
+                        <label class="form-label fw-semibold">
+                    
+                            Job Role
+                    
+                        </label>
+                    
+                        <input
+                            class="form-control"
+                            list="job_roles"
+                            name="role"
+                            placeholder="Search or type a job role..."
+                            required>
+                    
+                        <datalist id="job_roles">
+                    
+                            <!-- Software Development -->
+                            <option value="Software Engineer">
+                            <option value="Frontend Developer">
+                            <option value="Backend Developer">
+                            <option value="Full Stack Developer">
+                            <option value="Web Developer">
+                            <option value="Mobile App Developer">
+                            <option value="Android Developer">
+                            <option value="iOS Developer">
+                    
+                            <!-- AI & Data -->
+                            <option value="AI Engineer">
+                            <option value="Generative AI Engineer">
+                            <option value="Machine Learning Engineer">
+                            <option value="Data Scientist">
+                            <option value="Data Analyst">
+                            <option value="Business Intelligence Analyst">
+                    
+                            <!-- Cloud -->
+                            <option value="Cloud Engineer">
+                            <option value="DevOps Engineer">
+                            <option value="Site Reliability Engineer">
+                    
+                            <!-- Security -->
+                            <option value="Cyber Security Analyst">
+                            <option value="Security Engineer">
+                            <option value="Ethical Hacker">
+                    
+                            <!-- Testing -->
+                            <option value="QA Engineer">
+                            <option value="Automation Test Engineer">
+                    
+                            <!-- Management -->
+                            <option value="Technical Lead">
+                            <option value="Project Manager">
+                            <option value="Product Manager">
+                    
+                        </datalist>
+                    
+                        <div class="form-text">
+                    
+                            Choose from the suggestions or type your own role.
+                    
+                        </div>
+                    
+                    </div>
 
-    <select name="experience">
+                    <!-- Experience -->
 
-        <option>Fresher</option>
+                    <div class="mb-4">
 
-        <option>0-1 Years</option>
+                        <label class="form-label fw-semibold">
 
-        <option>2-3 Years</option>
+                            Experience Level
 
-        <option>4-6 Years</option>
+                        </label>
 
-        <option>Experienced</option>
+                        <select
+                            class="form-select"
+                            name="experience"
+                            required>
 
-    </select>
+                            <option>Student</option>
+                            <option>Intern</option>
+                            <option>Fresher</option>
+                            <option>0-1 Years</option>
+                            <option>2-3 Years</option>
+                            <option>4-6 Years</option>
+                            <option>7-10 Years</option>
+                            <option>10+ Years</option>
 
-    <br><br>
+                        </select>
 
-    <label>Difficulty</label>
+                    </div>
 
-    <select name="difficulty">
+                    <!-- Difficulty -->
 
-        <option>Easy</option>
+                    <div class="mb-4">
 
-        <option>Medium</option>
+                        <label class="form-label fw-semibold">
 
-        <option>Hard</option>
+                            Interview Difficulty
 
-    </select>
+                        </label>
 
-    <br><br>
+                        <select
+                            class="form-select"
+                            name="difficulty"
+                            required>
 
-    <label>Questions</label>
+                            <option>Easy</option>
+                            <option>Medium</option>
+                            <option>Hard</option>
 
-    <select name="questions">
+                        </select>
 
-        <option>5</option>
+                    </div>
 
-        <option>10</option>
+                    <!-- Questions -->
 
-        <option>15</option>
+                    <div class="mb-4">
 
-    </select>
+                        <label class="form-label fw-semibold">
 
-    <br><br>
+                            Number of Questions
 
-    <label>Resume (PDF)</label>
+                        </label>
 
-    <input
-        type="file"
-        name="resume"
-        accept=".pdf"
-        required>
+                        <select
+                            class="form-select"
+                            name="questions"
+                            required>
 
-    <br><br>
+                            <option>5</option>
+                            <option>10</option>
+                            <option>15</option>
+                            <option>20</option>
 
-    <button>
+                        </select>
 
-        Start Interview
+                    </div>
 
-    </button>
+                    <!-- Resume -->
 
-</form>
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold">
+
+                            Upload Resume (PDF)
+
+                        </label>
+
+                        <input
+                            class="form-control"
+                            type="file"
+                            name="resume"
+                            accept=".pdf"
+                            required>
+
+                        <div class="form-text">
+
+                            Supported format: PDF only
+
+                        </div>
+
+                    </div>
+
+                    <div class="d-grid">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary btn-lg">
+
+                            🚀 Start AI Interview
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
 
 {% endblock %}

@@ -6,11 +6,23 @@ Profile
 
 {% block content %}
 
-<div class="container mt-5">
+<div class="container">
 
-    <h1 class="text-center mb-4">
-        👤 My Profile
-    </h1>
+    <div class="text-center mb-5">
+
+        <h1 class="fw-bold">
+
+            👤 My Profile
+
+        </h1>
+
+        <p class="text-muted">
+
+            View your account details and interview performance.
+
+        </p>
+
+    </div>
 
     <!-- User Information -->
 
@@ -18,31 +30,61 @@ Profile
 
         <div class="card-header">
 
-            <h4>User Information</h4>
+            <h4>
+
+                Personal Information
+
+            </h4>
 
         </div>
 
         <div class="card-body">
 
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <p>
+
+                        <strong>Name</strong>
+
+                    </p>
+
+                    <p>
+
+                        {{ profile.full_name }}
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <p>
+
+                        <strong>Email</strong>
+
+                    </p>
+
+                    <p>
+
+                        {{ profile.email }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <hr>
+
             <p>
 
-                <strong>Name:</strong>
-
-                {{ profile.full_name }}
+                <strong>Member Since</strong>
 
             </p>
 
             <p>
-
-                <strong>Email:</strong>
-
-                {{ profile.email }}
-
-            </p>
-
-            <p>
-
-                <strong>Member Since:</strong>
 
                 {{ profile.member_since }}
 
@@ -54,57 +96,91 @@ Profile
 
     <!-- Statistics -->
 
-    <div class="card shadow-sm mb-4">
+    <div class="card shadow-sm mb-5">
 
         <div class="card-header">
 
-            <h4>Interview Statistics</h4>
+            <h4>
+
+                📊 Interview Statistics
+
+            </h4>
 
         </div>
 
         <div class="card-body">
 
-            <p>
+            <div class="row text-center">
 
-                <strong>Total Interviews:</strong>
+                <div class="col-md-4">
 
-                {{ statistics.total_interviews }}
+                    <h2 class="text-primary">
 
-            </p>
+                        {{ statistics.total_interviews }}
 
-            <p>
+                    </h2>
 
-                <strong>Average Score:</strong>
+                    <p>
 
-                {{ statistics.average_score }}%
+                        Total Interviews
 
-            </p>
+                    </p>
 
-            <p>
-            
-                <strong>Best Score:</strong>
-            
-                {% if statistics.best_score >= 80 %}
-            
-                    <span class="badge bg-success">
+                </div>
+
+                <div class="col-md-4">
+
+                    <h2 class="text-success">
+
+                        {{ statistics.average_score }}%
+
+                    </h2>
+
+                    <p>
+
+                        Average Score
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    {% if statistics.best_score >= 90 %}
+
+                        <h2 class="text-success">
+
+                    {% elif statistics.best_score >= 80 %}
+
+                        <h2 class="text-primary">
+
+                    {% elif statistics.best_score >= 70 %}
+
+                        <h2 class="text-info">
+
+                    {% elif statistics.best_score >= 60 %}
+
+                        <h2 class="text-warning">
+
+                    {% else %}
+
+                        <h2 class="text-danger">
+
+                    {% endif %}
+
                         {{ statistics.best_score }}%
-                    </span>
-            
-                {% elif statistics.best_score >= 60 %}
-            
-                    <span class="badge bg-warning text-dark">
-                        {{ statistics.best_score }}%
-                    </span>
-            
-                {% else %}
-            
-                    <span class="badge bg-danger">
-                        {{ statistics.best_score }}%
-                    </span>
-            
-                {% endif %}
-            
-            </p>
+
+                    </h2>
+
+                    <p>
+
+                        Best Score
+
+                    </p>
+
+                </div>
+
+            </div>
 
         </div>
 
@@ -112,8 +188,9 @@ Profile
 
     <div class="text-center">
 
-        <a href="{{ url_for('dashboard') }}"
-           class="btn btn-primary">
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="btn btn-secondary btn-lg">
 
             ← Back to Dashboard
 

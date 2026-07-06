@@ -6,164 +6,301 @@ Interview Result
 
 {% block content %}
 
-<h1>Interview Completed 🎉</h1>
+<div class="container">
 
-<hr>
+    <!-- Header -->
 
-<h2>Interview Summary</h2>
+    <div class="text-center mb-5">
 
-<p>
-    <strong>Candidate:</strong>
-    {{ interview.name }}
-</p>
+        <h1 class="fw-bold text-success">
 
-<p>
-    <strong>Job Role:</strong>
-    {{ interview.role }}
-</p>
+            🎉 Interview Completed
 
-<p>
-    <strong>Experience:</strong>
-    {{ interview.experience }}
-</p>
+        </h1>
 
-<p>
-    <strong>Difficulty:</strong>
-    {{ interview.difficulty }}
-</p>
+        <p class="text-muted">
 
-<p>
-    <strong>Questions Selected:</strong>
-    {{ interview.question_count }}
-</p>
+            Your AI interview has been successfully evaluated.
 
-<p>
-    <strong>Questions Answered:</strong>
-    {{ interview.answers|length }}
-</p>
+        </p>
 
-<p>
-    <strong>Status:</strong>
-    Completed
-</p>
+    </div>
 
-<hr>
+    <!-- Score Card -->
 
-<h2>🤖 AI Evaluation</h2>
+    <div class="card shadow-sm mb-5">
 
-<div class="card mb-4">
+        <div class="card-body text-center">
 
-    <div class="card-body">
+            <h5 class="text-muted">
 
-        <h4>
-            Overall Score:
-            {% if interview.score >= 80 %}
+                Overall Score
+
+            </h5>
+
+            {% if interview.score >= 90 %}
             
-            <span class="badge bg-success">
-                {{ interview.score }}/100
-            </span>
+                <h1 class="display-3 text-success fw-bold">
+            
+                    {{ interview.score }}/100
+            
+                </h1>
+            
+                <span class="badge bg-success fs-6">
+            
+                    🏆 Outstanding
+            
+                </span>
+            
+            {% elif interview.score >= 80 %}
+            
+                <h1 class="display-3 text-primary fw-bold">
+            
+                    {{ interview.score }}/100
+            
+                </h1>
+            
+                <span class="badge bg-primary fs-6">
+            
+                    ⭐ Excellent
+            
+                </span>
+            
+            {% elif interview.score >= 70 %}
+            
+                <h1 class="display-3 text-info fw-bold">
+            
+                    {{ interview.score }}/100
+            
+                </h1>
+            
+                <span class="badge bg-info fs-6">
+            
+                    👍 Good
+            
+                </span>
             
             {% elif interview.score >= 60 %}
             
-            <span class="badge bg-warning text-dark">
-                {{ interview.score }}/100
-            </span>
+                <h1 class="display-3 text-warning fw-bold">
+            
+                    {{ interview.score }}/100
+            
+                </h1>
+            
+                <span class="badge bg-warning text-dark fs-6">
+            
+                    🙂 Fair
+            
+                </span>
             
             {% else %}
             
-            <span class="badge bg-danger">
-                {{ interview.score }}/100
-            </span>
+                <h1 class="display-3 text-danger fw-bold">
+            
+                    {{ interview.score }}/100
+            
+                </h1>
+            
+                <span class="badge bg-danger fs-6">
+            
+                    📚 Needs Improvement
+            
+                </span>
             
             {% endif %}
-        </h4>
-
-        <hr>
-
-        <h5>✅ Strengths</h5>
-
-        <ul>
-
-            {% for strength in evaluation.strengths %}
-
-                <li>{{ strength }}</li>
-
-            {% endfor %}
-
-        </ul>
-
-        <h5>⚠️ Areas for Improvement</h5>
-
-        <ul>
-
-            {% for weakness in evaluation.weaknesses %}
-
-                <li>{{ weakness }}</li>
-
-            {% endfor %}
-
-        </ul>
-
-        <h5>📝 Overall Feedback</h5>
-
-        <div class="alert alert-info">
-
-            {{ evaluation.feedback }}
 
         </div>
 
     </div>
 
-</div>
-<hr>
+    <!-- Interview Summary -->
 
-<h2>Interview Questions & Answers</h2>
+    <div class="card shadow-sm mb-4">
 
-<p>
-    Below are all your responses from this interview.
-</p>
+        <div class="card-header">
 
-<hr>
+            <h4>📋 Interview Summary</h4>
 
-{% for item in interview.answers %}
+        </div>
 
-<div class="result-card">
+        <div class="card-body">
 
-    <h3>Question {{ loop.index }}</h3>
+            <div class="row">
 
-    <p>
-        <strong>{{ item.question }}</strong>
-    </p>
+                <div class="col-md-6">
 
-    <br>
+                    <p><strong>Candidate:</strong> {{ interview.name }}</p>
 
-    <label>
-        <strong>Your Answer</strong>
-    </label>
+                    <p><strong>Job Role:</strong> {{ interview.role }}</p>
 
-    <div class="answer-box">
-        {{ item.answer }}
+                    <p><strong>Experience:</strong> {{ interview.experience }}</p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <p><strong>Difficulty:</strong> {{ interview.difficulty }}</p>
+
+                    <p><strong>Questions Selected:</strong> {{ interview.question_count }}</p>
+
+                    <p><strong>Questions Answered:</strong> {{ interview.answers|length }}</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-</div>
+    <!-- AI Evaluation -->
 
-{% endfor %}
+    <div class="card shadow-sm mb-5">
 
-<div class="button-group">
+        <div class="card-header">
 
-    <a href="{{ url_for('dashboard') }}">
-        <button class="btn">
-            🏠 Dashboard
-        </button>
-    </a>
+            <h4>🤖 AI Evaluation</h4>
 
-    &nbsp;&nbsp;
+        </div>
 
-    <a href="{{ url_for('new_interview') }}">
-        <button class="btn">
-            🎤 New Interview
-        </button>
-    </a>
+        <div class="card-body">
+
+            <h5 class="text-success">
+
+                ✅ Strengths
+
+            </h5>
+
+            <ul>
+
+                {% for strength in evaluation.strengths %}
+
+                    <li>{{ strength }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+            <hr>
+
+            <h5 class="text-warning">
+
+                ⚠️ Areas for Improvement
+
+            </h5>
+
+            <ul>
+
+                {% for weakness in evaluation.weaknesses %}
+
+                    <li>{{ weakness }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+            <hr>
+
+            <h5>
+
+                📝 Overall Feedback
+
+            </h5>
+
+            <div class="alert alert-info">
+
+                {{ evaluation.feedback }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Questions -->
+
+    <h3 class="mb-4">
+
+        💬 Interview Questions & Answers
+
+    </h3>
+
+    {% for item in interview.answers %}
+
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header">
+
+                <strong>
+
+                    Question {{ loop.index }}
+
+                </strong>
+
+            </div>
+
+            <div class="card-body">
+
+                <p>
+
+                    <strong>
+
+                        {{ item.question }}
+
+                    </strong>
+
+                </p>
+
+                <hr>
+
+                <label class="fw-semibold">
+
+                    Your Answer
+
+                </label>
+
+                <div class="alert alert-light border">
+
+                    {{ item.answer }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+    <!-- Buttons -->
+
+    <div class="row mt-5">
+
+        <div class="col-md-6 d-grid">
+
+            <a
+                href="{{ url_for('dashboard') }}"
+                class="btn btn-secondary btn-lg">
+
+                🏠 Dashboard
+
+            </a>
+
+        </div>
+
+        <div class="col-md-6 d-grid">
+
+            <a
+                href="{{ url_for('new_interview') }}"
+                class="btn btn-primary btn-lg">
+
+                🎤 New Interview
+
+            </a>
+
+        </div>
+
+    </div>
 
 </div>
 

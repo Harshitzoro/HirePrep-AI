@@ -20,10 +20,7 @@ def index():
     connection = get_db_connection()
 
     if connection:
-        print("Database Connected Successfully!")
         connection.close()
-    else:
-        print("Database Connection Failed!")
 
     return render_template("index.html")
 
@@ -225,9 +222,6 @@ def setup():
     # Save PDF
     resume.save(file_path)
 
-    print("Resume saved successfully.")
-    print("Saved at:", file_path)
-
     # Extract text from uploaded resume
     resume_text = extract_text_from_pdf(file_path)
     # Generate AI interview questions
@@ -254,11 +248,6 @@ def setup():
     session.modified = True
 
     flash("Interview setup completed successfully.")
-    # print("\n===== Interview Session =====")
-    # print(session["interview"]["questions"])
-    # print(session["interview"]["current_question"])
-    # print(session["interview"]["answers"])
-    # print("=============================\n")
     
     return redirect(url_for("interview"))
     
@@ -291,13 +280,6 @@ def interview():
             "answer": answer
         })
     
-        # print("\n===== STORED ANSWERS =====")
-    
-        # for item in session["interview"]["answers"]:
-        #     print(item)
-    
-        # print("==========================\n")
-
         session["interview"]["current_question"] += 1
 
         session.modified = True
@@ -314,8 +296,6 @@ def interview():
                    for item in session["interview"]["answers"]
                ]
            )
-        #    print("Evaluation received:")
-        #    print(evaluation)
        
            save_interview_result(
                user_id=session["user_id"],
@@ -326,8 +306,6 @@ def interview():
            )
        
            session["interview"]["evaluation"] = evaluation
-           #    print("Session keys:")
-           #    print(session["interview"].keys())
        
            session.modified = True
        
@@ -354,30 +332,37 @@ def interview():
     
 @app.route("/result")
 def result():
+
     if "user_id" not in session:
         flash("Please login first.")
         return redirect(url_for("login"))
+
     if "interview" not in session:
         flash("No interview found.")
         return redirect(url_for("dashboard"))
+
+    # Check FIRST
+    if "evaluation" not in session["interview"]:
+        flash("Interview evaluation not found. Please complete a new interview.")
+        return redirect(url_for("setup"))
+
     interview_summary = {
         "name": session["name"],
         "role": session["interview"]["role"],
         "experience": session["interview"]["experience"],
         "difficulty": session["interview"]["difficulty"],
         "question_count": session["interview"]["question_count"],
-        "answers": session["interview"]["answers"]
+        "answers": session["interview"]["answers"],
+        "score": session["interview"]["evaluation"]["score"]
     }
+
     evaluation = session["interview"]["evaluation"]
-    if "evaluation" not in session["interview"]:
-        flash("Interview evaluation not found. Please complete a new interview.")
-        return redirect(url_for("setup"))
+
     return render_template(
         "result.html",
         interview=interview_summary,
         evaluation=evaluation
     )
-
 @app.route("/new_interview")
 def new_interview():
 

@@ -6,65 +6,151 @@ Dashboard
 
 {% block content %}
 
-<h2>Dashboard</h2>
+<div class="container">
 
-<h3>Welcome, {{ session["name"] }} 👋</h3>
+    <!-- Welcome -->
 
-<hr>
+    <div class="mb-5">
 
-<h3>Your Statistics</h3>
+        <h1 class="fw-bold">
 
-<div class="card mb-4">
+            Welcome back,
+            <span class="text-primary">
 
-    <div class="card-body">
+                {{ session["name"] }}
 
-        <p>
+            </span>
+            👋
 
-            <strong>Total Interviews:</strong>
+        </h1>
 
-            {{ statistics.total_interviews }}
+        <p class="text-muted">
 
-        </p>
-
-        <p>
-
-            <strong>Average Score:</strong>
-
-            {{ statistics.average_score }}%
-
-        </p>
-
-        <p>
-
-            <strong>Best Score:</strong>
-
-            {{ statistics.best_score }}%
+            Ready for your next AI-powered interview?
 
         </p>
 
     </div>
 
-</div>
+    <!-- Statistics -->
 
-<hr>
+    <h3 class="mb-4">
 
-<h3>Recent Interviews</h3>
+        📊 Interview Statistics
 
-{% if recent_interviews %}
+    </h3>
 
-    {% for interview in recent_interviews %}
+    <div class="row g-4 mb-5">
 
-        <div class="card mb-3">
+        <div class="col-md-4">
+
+            <div class="card h-100 shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <h6 class="text-muted">
+
+                        Total Interviews
+
+                    </h6>
+
+                    <h2 class="fw-bold text-primary">
+
+                        {{ statistics.total_interviews }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card h-100 shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <h6 class="text-muted">
+
+                        Average Score
+
+                    </h6>
+
+                    <h2 class="fw-bold text-success">
+
+                        {{ statistics.average_score }}%
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card h-100 shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <h6 class="text-muted">
+
+                        Best Score
+
+                    </h6>
+
+                    <h2 class="fw-bold text-info">
+
+                        {{ statistics.best_score }}%
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Recent Interviews -->
+
+    <h3 class="mb-4">
+
+        🕒 Recent Interviews
+
+    </h3>
+
+    {% if recent_interviews %}
+
+        {% for interview in recent_interviews %}
+
+        <div class="card mb-3 shadow-sm">
 
             <div class="card-body">
 
-                <h5>
+                <div class="d-flex justify-content-between align-items-center">
 
-                    {{ interview.interview_role }}
+                    <h5 class="mb-0">
 
-                </h5>
+                        {{ interview.interview_role }}
 
-                <p>
+                    </h5>
+
+                    <span class="badge bg-primary">
+
+                        {{ interview.score }}%
+
+                    </span>
+
+                </div>
+
+                <hr>
+
+                <p class="mb-1">
 
                     <strong>Experience:</strong>
 
@@ -72,17 +158,7 @@ Dashboard
 
                 </p>
 
-                <p>
-
-                    <strong>Score:</strong>
-
-                    {{ interview.score }}%
-
-                </p>
-
-                <p>
-
-                    <strong>Date:</strong>
+                <p class="mb-0 text-muted">
 
                     {{ interview.interview_date }}
 
@@ -92,61 +168,103 @@ Dashboard
 
         </div>
 
-    {% endfor %}
+        {% endfor %}
 
-{% else %}
+    {% else %}
 
-    <div class="alert alert-info">
+        <div class="alert alert-info">
 
-        No interviews completed yet.
+            No interviews completed yet.
+
+        </div>
+
+    {% endif %}
+
+    <!-- Quick Actions -->
+
+    <div class="row mt-5">
+
+        <div class="col-md-6">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h4>
+
+                        🎤 Interview
+
+                    </h4>
+
+                    <hr>
+
+                    <div class="d-grid gap-3">
+
+                        <a
+                            href="{{ url_for('setup') }}"
+                            class="btn btn-primary">
+
+                            Start Mock Interview
+
+                        </a>
+
+                        <a
+                            href="{{ url_for('history') }}"
+                            class="btn btn-secondary">
+
+                            Interview History
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h4>
+
+                        👤 Account
+
+                    </h4>
+
+                    <hr>
+
+                    <div class="d-grid gap-3">
+
+                        <a
+                            href="{{ url_for('profile') }}"
+                            class="btn btn-secondary">
+
+                            My Profile
+
+                        </a>
+
+                        <a
+                            href="{{ url_for('logout') }}"
+                            class="btn btn-danger">
+
+                            Logout
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
 
     </div>
-
-{% endif %}
-
-<br>
-
-<hr>
-
-<h4>Interview</h4>
-
-<div class="d-grid gap-3 mb-4">
-
-    <a href="{{ url_for('setup') }}"
-       class="btn btn-primary">
-
-        🎤 Start Mock Interview
-
-    </a>
-
-    <a href="{{ url_for('history') }}"
-       class="btn btn-info">
-
-        📜 Interview History
-
-    </a>
-
-</div>
-
-<hr>
-
-<h4>Account</h4>
-
-<div class="d-grid gap-3">
-
-    <a href="{{ url_for('profile') }}"
-       class="btn btn-secondary">
-
-        👤 My Profile
-
-    </a>
-
-    <a href="{{ url_for('logout') }}"
-       class="btn btn-danger">
-
-        🚪 Logout
-
-    </a>
 
 </div>
 

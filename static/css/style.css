@@ -1,92 +1,168 @@
-body{
-    font-family: Arial, Helvetica, sans-serif;
-    margin:40px;
-    background:#f5f5f5;
-}
-
-header{
-    margin-bottom:30px;
-}
-
-nav a{
-    text-decoration:none;
-    margin-right:15px;
-    color:#0066cc;
-}
-
-button{
-    padding:10px 20px;
-    margin-right:10px;
-    cursor:pointer;
-}
-
-footer{
-    margin-top:40px;
-    text-align:center;
-}
-/* ===========================
-   General Page Styling
-=========================== */
+/* ==============================
+   HirePrep AI Design System
+================================= */
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
-    background-color: #f5f7fa;
-    margin: 0;
-    padding: 20px;
+    background-color: #F8FAFC;
+    color: #1E293B;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
 }
+
+/* ==============================
+   Navbar
+================================= */
+
+.navbar {
+    background: #FFFFFF !important;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.brand-title {
+    color: #2563EB;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.brand-subtitle {
+    color: #64748B;
+    font-size: 0.75rem;
+}
+
+.nav-link {
+    color: #334155 !important;
+    font-weight: 500;
+    margin-left: 12px;
+}
+
+.nav-link:hover {
+    color: #2563EB !important;
+}
+
+/* ==============================
+   Headings
+================================= */
 
 h1,
 h2,
-h3 {
-    color: #2c3e50;
+h3,
+h4,
+h5 {
+    color: #1E293B;
+    font-weight: 700;
 }
 
-hr {
-    margin: 20px 0;
+/* ==============================
+   Cards
+================================= */
+
+.card {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
-/* ===========================
-   Result Cards
-=========================== */
-
-.result-card {
-    background: white;
-    border: 1px solid #dcdcdc;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 25px;
+.card-header {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    font-weight: 600;
 }
 
-.answer-box {
-    background-color: #f8f9fa;
-    border-left: 5px solid #0d6efd;
-    padding: 15px;
-    margin-top: 10px;
-    border-radius: 5px;
-}
-
-/* ===========================
+/* ==============================
    Buttons
-=========================== */
+================================= */
 
 .btn {
+    border-radius: 10px;
+    font-weight: 600;
     padding: 10px 20px;
-    background-color: #0d6efd;
-    color: white;
-    text-decoration: none;
+}
+
+.btn-primary {
+    background-color: #2563EB;
     border: none;
-    border-radius: 5px;
-    cursor: pointer;
 }
 
-.btn:hover {
-    background-color: #0b5ed7;
+.btn-primary:hover {
+    background-color: #1D4ED8;
 }
 
-/* ===========================
-   Button Container
-=========================== */
+.btn-info {
+    background-color: #14B8A6;
+    border: none;
+    color: white;
+}
 
-.button-group {
+.btn-info:hover {
+    background-color: #0F9E8C;
+    color: white;
+}
+
+.btn-secondary {
+    background-color: #64748B;
+    border: none;
+}
+
+.btn-danger {
+    background-color: #DC2626;
+    border: none;
+}
+
+/* ==============================
+   Forms
+================================= */
+
+.form-control,
+.form-select {
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 0.2rem rgba(37,99,235,.15);
+}
+
+/* ==============================
+   Tables
+================================= */
+
+.table {
+    background: white;
+    border-radius: 10px;
+}
+
+/* ==============================
+   Alerts
+================================= */
+
+.alert {
+    border-radius: 10px;
+}
+
+/* ==============================
+   Footer
+================================= */
+
+.footer {
+    color: #64748B;
+    font-size: 0.9rem;
+    padding: 20px 0;
+}
+
+/* ==============================
+   Utility Spacing
+================================= */
+
+.section-spacing {
     margin-top: 40px;
+}
+
+.shadow-soft {
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+.rounded-large {
+    border-radius: 16px;
 }
