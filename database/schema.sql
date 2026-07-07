@@ -34,3 +34,17 @@ CREATE TABLE resumes (
         REFERENCES users(user_id)
         ON DELETE CASCADE
 );
+CREATE TABLE resume_analysis (
+    analysis_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    job_role VARCHAR(100) NOT NULL,
+    ats_score INT NOT NULL,
+    resume_summary TEXT,
+    strengths TEXT,
+    missing_keywords TEXT,
+    recommendations TEXT,
+    analysis_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+);

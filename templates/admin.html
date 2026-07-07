@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}
+Admin Dashboard
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="text-center mb-5">
+
+        <h1 class="fw-bold text-danger">
+
+            🛠 Admin Dashboard
+
+        </h1>
+
+        <p class="text-muted">
+
+            System Overview
+
+        </p>
+
+    </div>
+
+    <!-- Statistics -->
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <h6>Total Users</h6>
+
+                    <h2>{{ total_users }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <h6>Total Interviews</h6>
+
+                    <h2>{{ total_interviews }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <h6>ATS Analyses</h6>
+
+                    <h2>{{ total_ats }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <h6>Average Score</h6>
+
+                    <h2>{{ average_score }}%</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Recent Users -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+
+            👥 Recent Users
+
+        </div>
+
+        <div class="card-body">
+
+            {% for user in recent_users %}
+
+                <p>
+
+                    <strong>{{ user.full_name }}</strong>
+
+                    <br>
+
+                    <small>{{ user.email }}</small>
+
+                </p>
+
+                <hr>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- Recent Interviews -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            🎤 Recent Interviews
+
+        </div>
+
+        <div class="card-body">
+
+            {% for interview in recent_interviews %}
+
+                <p>
+
+                    <strong>{{ interview.interview_role }}</strong>
+
+                    ({{ interview.score }}%)
+
+                    <br>
+
+                    <small>
+
+                        {{ interview.interview_level }}
+
+                    </small>
+
+                </p>
+
+                <hr>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

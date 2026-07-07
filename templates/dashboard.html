@@ -40,9 +40,9 @@ Dashboard
 
     </h3>
 
-    <div class="row g-4 mb-5">
+    <div class="row g-4 mb-4">
 
-        <div class="col-md-4">
+        <div class="col-lg-3 col-md-6">
 
             <div class="card h-100 shadow-sm">
 
@@ -66,7 +66,7 @@ Dashboard
 
         </div>
 
-        <div class="col-md-4">
+        <div class="col-lg-3 col-md-6">
 
             <div class="card h-100 shadow-sm">
 
@@ -90,7 +90,7 @@ Dashboard
 
         </div>
 
-        <div class="col-md-4">
+        <div class="col-lg-3 col-md-6">
 
             <div class="card h-100 shadow-sm">
 
@@ -114,6 +114,186 @@ Dashboard
 
         </div>
 
+    <div class="col-lg-3 col-md-6">
+    
+        <div class="card h-100 shadow-sm">
+    
+            <div class="card-body text-center">
+    
+                <h6 class="text-muted">
+    
+                    Latest Score
+    
+                </h6>
+    
+                <h2 class="fw-bold text-warning">
+    
+                    {{ latest_score }}%
+    
+                </h2>
+                {% if latest_score >= 90 %}
+                
+                    <span class="badge bg-success">
+                
+                        🏆 Outstanding
+                
+                    </span>
+                
+                {% elif latest_score >= 80 %}
+                
+                    <span class="badge bg-primary">
+                
+                        ⭐ Excellent
+                
+                    </span>
+                
+                {% elif latest_score >= 70 %}
+                
+                    <span class="badge bg-info">
+                
+                        👍 Good
+                
+                    </span>
+                
+                {% elif latest_score >= 60 %}
+                
+                    <span class="badge bg-warning text-dark">
+                
+                        🙂 Fair
+                
+                    </span>
+                
+                {% else %}
+                
+                    <span class="badge bg-danger">
+                
+                        📚 Needs Improvement
+                
+                    </span>
+                
+                {% endif %}
+    
+            </div>
+    
+        </div>
+    
+    </div>
+    
+    </div>
+    
+    {% if latest_evaluation %}
+    
+    <h3 class="mb-4">
+    
+        📈 Skill Performance
+    
+    </h3>
+    
+    <div class="row g-4 mb-5">
+    
+        <div class="col-md-3">
+    
+            <div class="card shadow-sm">
+    
+                <div class="card-body text-center">
+    
+                    <h6>💻 Technical</h6>
+    
+                    <h3>{{ latest_evaluation.technical }}%</h3>
+    
+                </div>
+    
+            </div>
+    
+        </div>
+    
+        <div class="col-md-3">
+    
+            <div class="card shadow-sm">
+    
+                <div class="card-body text-center">
+    
+                    <h6>💬 Communication</h6>
+    
+                    <h3>{{ latest_evaluation.communication }}%</h3>
+    
+                </div>
+    
+            </div>
+    
+        </div>
+    
+        <div class="col-md-3">
+    
+            <div class="card shadow-sm">
+    
+                <div class="card-body text-center">
+    
+                    <h6>🧠 Problem Solving</h6>
+    
+                    <h3>{{ latest_evaluation.problem_solving }}%</h3>
+    
+                </div>
+    
+            </div>
+    
+        </div>
+    
+        <div class="col-md-3">
+    
+            <div class="card shadow-sm">
+    
+                <div class="card-body text-center">
+    
+                    <h6>🎤 Confidence</h6>
+    
+                    <h3>{{ latest_evaluation.confidence }}%</h3>
+    
+                </div>
+    
+            </div>
+    
+        </div>
+    
+    </div>
+    
+    {% endif %}
+    <!-- Last 5 Scores -->
+    
+    <h3 class="mb-4">
+    
+        📈 Last 5 Scores
+    
+    </h3>
+    
+    <div class="card shadow-sm mb-5">
+    
+        <div class="card-body">
+    
+            {% if last_5_scores %}
+    
+                {% for score in last_5_scores %}
+    
+                    <span class="badge bg-primary fs-6 me-2">
+    
+                        {{ "%.0f"|format(score) }}%
+    
+                    </span>
+    
+                {% endfor %}
+    
+            {% else %}
+    
+                <p class="text-muted">
+    
+                    No interview history available.
+    
+                </p>
+    
+            {% endif %}
+    
+        </div>
+    
     </div>
 
     <!-- Recent Interviews -->
@@ -179,6 +359,63 @@ Dashboard
         </div>
 
     {% endif %}
+    <h3 class="mb-4">
+    
+        📊 Improvement
+    
+    </h3>
+    
+    <div class="card shadow-sm mb-5">
+    
+        <div class="card-body text-center">
+    
+            {% if improvement > 0 %}
+    
+                <h2 class="text-success">
+    
+                    ▲ +{{ improvement }}%
+    
+                </h2>
+    
+                <p>
+    
+                    Improving
+    
+                </p>
+    
+            {% elif improvement < 0 %}
+    
+                <h2 class="text-danger">
+    
+                    ▼ {{ improvement }}%
+    
+                </h2>
+    
+                <p>
+    
+                    Needs Improvement
+    
+                </p>
+    
+            {% else %}
+    
+                <h2 class="text-secondary">
+    
+                    0%
+    
+                </h2>
+    
+                <p>
+    
+                    No Change
+    
+                </p>
+    
+            {% endif %}
+    
+        </div>
+    
+    </div>
 
     <!-- Quick Actions -->
 
@@ -247,6 +484,18 @@ Dashboard
                             My Profile
 
                         </a>
+
+                        {% if session.get("is_admin") %}
+
+                        <a
+                            href="{{ url_for('admin') }}"
+                            class="btn btn-dark">
+                        
+                            🛠 Admin Panel
+                        
+                        </a>
+                        
+                        {% endif %}
 
                         <a
                             href="{{ url_for('logout') }}"

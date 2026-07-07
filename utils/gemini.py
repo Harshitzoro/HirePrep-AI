@@ -23,6 +23,7 @@ def create_question_prompt(
     role,
     experience,
     difficulty,
+    interview_type,
     question_count
 ):
     return f"""
@@ -35,6 +36,8 @@ Experience Level:
 {experience}
 Difficulty Level:
 {difficulty}
+Interview Type:
+{interview_type}
 Resume:
 {resume_text}
 Instructions:
@@ -43,7 +46,15 @@ Instructions:
 3. The questions must match the selected experience level.
 4. The questions must follow the selected difficulty level.
 5. Generate exactly {question_count} questions.
-6. Arrange the questions in the following order:
+6. Generate questions according to the selected Interview Type:
+
+   If Interview Type is "Technical":
+   - Generate only technical questions related to the candidate's resume and selected job role.
+
+   If Interview Type is "HR":
+   - Generate only HR, behavioral, situational and personality-based questions.
+
+   If Interview Type is "Mixed":
    - First question: HR / Introduction
    - Middle questions: Technical questions based on the resume and role
    - Final question: Behavioural or situational question
@@ -67,12 +78,114 @@ Return exactly in this format:
     ]
 }}
 """
+def create_ats_prompt(
+    resume_text,
+    role
+):
+    return f"""
+You are an experienced ATS (Applicant Tracking System) used by top companies.
+
+Analyze the candidate's resume for the following job role:
+
+Job Role:
+{role}
+
+Resume:
+
+{resume_text}
+
+Evaluate the resume based on:
+
+- Relevance to the selected job role
+- Skills
+- Technical keywords
+- Projects
+- Experience
+- Resume quality
+- Overall ATS compatibility
+
+Return ONLY valid JSON.
+
+Do not include markdown.
+
+Do not include explanations.
+
+Return exactly this format:
+
+{{
+    "ats_score": 85,
+    "summary": "Short ATS summary.",
+    "strengths": [
+        "Strength 1",
+        "Strength 2",
+        "Strength 3"
+    ],
+    "missing_keywords": [
+        "Keyword 1",
+        "Keyword 2",
+        "Keyword 3"
+    ],
+    "recommendations": [
+        "Recommendation 1",
+        "Recommendation 2",
+        "Recommendation 3"
+    ]
+}}
+"""
+def generate_ats_analysis(
+    resume_text,
+    role
+):
+    try:
+
+        prompt = create_ats_prompt(
+            resume_text,
+            role
+        )
+
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt
+        )
+
+        response_text = response.text.strip()
+
+        if response_text.startswith("```json"):
+            response_text = response_text.replace("```json", "", 1)
+
+        if response_text.endswith("```"):
+            response_text = response_text[:-3]
+
+        response_text = response_text.strip()
+
+        data = json.loads(response_text)
+
+        required_keys = [
+            "ats_score",
+            "summary",
+            "strengths",
+            "missing_keywords",
+            "recommendations"
+        ]
+
+        for key in required_keys:
+            if key not in data:
+                raise ValueError(f"Missing field: {key}")
+
+        return data
+
+    except Exception as e:
+        raise RuntimeError(
+            f"Failed to generate ATS analysis: {e}"
+        )
+    
 
 def generate_interview_questions(
     resume_text,
     role,
     experience,
     difficulty,
+    interview_type,
     question_count
 ):
     try:
@@ -81,6 +194,7 @@ def generate_interview_questions(
             role,
             experience,
             difficulty,
+            interview_type,
             question_count
         )
 
@@ -165,6 +279,17 @@ Evaluation Guidelines:
 6. Do not be overly harsh or overly generous.
 7. Base your evaluation only on the interview answers and the resume.
 8. Give an overall score as an integer between 0 and 100.
+
+Evaluate the candidate based on:
+1. Technical Knowledge (0-100)
+2. Communication Skills (0-100)
+3. Problem Solving Ability (0-100)
+4. Confidence (0-100)
+Then calculate an Overall Score (0-100).
+Also provide:
+- Three strengths
+- Three weaknesses
+- One overall feedback paragraph
 Return ONLY valid JSON.
 Do NOT include:
 - Markdown
@@ -175,7 +300,11 @@ Do NOT include:
 - Any text outside the JSON
 Return exactly in this format:
 {{
-    "score": 85,
+    "overall_score": 85,
+    "technical": 88,
+    "communication": 80,
+    "problem_solving": 84,
+    "confidence": 82,
     "strengths": [
         "Strength 1",
         "Strength 2"
@@ -216,7 +345,11 @@ def generate_interview_evaluation(
         response_text = response_text.strip()
         data = json.loads(response_text)
         required_fields = [
-            "score",
+            "overall_score",
+            "technical",
+            "communication",
+            "problem_solving",
+            "confidence",
             "strengths",
             "weaknesses",
             "feedback"
@@ -228,16 +361,16 @@ def generate_interview_evaluation(
                 raise ValueError(
                     f"Gemini response is missing '{field}'."
                 )
-        score = data["score"]
+        overall_score = data["overall_score"]
 
-        if not isinstance(score, int):
+        if not isinstance(overall_score, int):
             raise ValueError(
-                "Score must be an integer."
+                "Overall score must be an integer."
             )
-        
-        if score < 0 or score > 100:
+
+        if overall_score < 0 or overall_score > 100:
             raise ValueError(
-                "Score must be between 0 and 100."
+                "Overall score must be between 0 and 100."
             )
         
         strengths = data["strengths"]

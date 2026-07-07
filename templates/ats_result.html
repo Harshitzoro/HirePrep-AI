@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}
+ATS Resume Analysis
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="text-center mb-5">
+
+        <h1>📄 ATS Resume Analysis</h1>
+
+    </div>
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body text-center">
+
+            <h5>ATS Score</h5>
+
+            <h1 class="display-3">
+
+                {{ ats.ats_score }}/100
+
+            </h1>
+
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+
+            Resume Summary
+
+        </div>
+
+        <div class="card-body">
+
+            {{ ats.summary }}
+
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+
+            Strengths
+
+        </div>
+
+        <div class="card-body">
+
+            <ul>
+
+            {% for item in ats.strengths %}
+
+                <li>{{ item }}</li>
+
+            {% endfor %}
+
+            </ul>
+
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+
+            Missing Keywords
+
+        </div>
+
+        <div class="card-body">
+
+            <ul>
+
+            {% for item in ats.missing_keywords %}
+
+                <li>{{ item }}</li>
+
+            {% endfor %}
+
+            </ul>
+
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm mb-5">
+
+        <div class="card-header">
+
+            Recommendations
+
+        </div>
+
+        <div class="card-body">
+
+            <ul>
+
+            {% for item in ats.recommendations %}
+
+                <li>{{ item }}</li>
+
+            {% endfor %}
+
+            </ul>
+
+        </div>
+
+    </div>
+
+    <div class="text-center">
+
+        <a
+            href="{{ url_for('interview') }}"
+            class="btn btn-primary btn-lg">
+
+            🎤 Start Interview
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

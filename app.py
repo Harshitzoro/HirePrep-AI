@@ -4,15 +4,199 @@ from flask import (Flask, render_template, request, redirect, url_for, flash)
 from werkzeug.utils import secure_filename
 from config import Config
 from flask import session
-from utils.db import (get_db_connection,save_interview_result,get_interview_history,get_dashboard_statistics,
-                      get_recent_interviews,get_user_profile,get_profile_summary)
+from utils.db import (get_db_connection, get_latest_ats_result,save_interview_result,get_interview_history,get_dashboard_statistics,
+                      get_recent_interviews,get_user_profile,get_profile_summary,save_ats_result,get_total_users,
+                      get_total_interviews,get_total_ats,get_average_interview_score,get_recent_users,get_recent_interviews_admin,)
 from utils.auth import hash_password,verify_password
 from utils.helpers import allowed_file
-from utils.gemini import (generate_interview_questions,generate_interview_evaluation)
+from utils.gemini import (generate_interview_questions,generate_interview_evaluation,generate_ats_analysis)
 from utils.pdf_reader import extract_text_from_pdf
-
+from io import BytesIO
+from flask import send_file
+from reportlab.platypus import (SimpleDocTemplate,Paragraph,Spacer)
+from reportlab.lib.styles import getSampleStyleSheet
 app = Flask(__name__)
 app.config["SECRET_KEY"] = Config.SECRET_KEY
+
+def generate_pdf_report(interview, evaluation, ats_result):
+    buffer = BytesIO()
+    document = SimpleDocTemplate(buffer)
+    styles = getSampleStyleSheet()
+    story = []
+    story.append(
+        Paragraph(
+            "HirePrep AI - Interview Report",
+            styles["Title"]
+        )
+    )
+    story.append(Spacer(1, 20))
+    story.append(
+        Paragraph(
+            f"<b>Candidate:</b> {interview['name']}",
+            styles["BodyText"]
+        )
+    )
+    story.append(
+        Paragraph(
+            f"<b>Job Role:</b> {interview['role']}",
+            styles["BodyText"]
+        )
+    )
+    story.append(
+        Paragraph(
+            f"<b>Overall Score:</b> {interview['overall_score']}%",
+            styles["BodyText"]
+        )
+    )
+    story.append(Spacer(1, 15))    
+    story.append(
+        Paragraph(
+            "<b>Interview Details</b>",
+            styles["Heading2"]
+        )
+    )    
+    story.append(
+        Paragraph(
+            f"Experience: {interview['experience']}",
+            styles["BodyText"]
+        )
+    )    
+    story.append(
+        Paragraph(
+            f"Difficulty: {interview['difficulty']}",
+            styles["BodyText"]
+        )
+    )    
+    story.append(
+        Paragraph(
+            f"Interview Type: {interview['interview_type']}",
+            styles["BodyText"]
+        )
+    )
+    story.append(Spacer(1,15))    
+    story.append(
+        Paragraph(
+            "<b>Skill-wise Evaluation</b>",
+            styles["Heading2"]
+        )
+    )
+    
+    story.append(
+        Paragraph(
+            f"Technical: {evaluation['technical']}%",
+            styles["BodyText"]
+        )
+    )   
+    story.append(
+        Paragraph(
+            f"Communication: {evaluation['communication']}%",
+            styles["BodyText"]
+        )
+    )    
+    story.append(
+        Paragraph(
+            f"Problem Solving: {evaluation['problem_solving']}%",
+            styles["BodyText"]
+        )
+    )   
+    story.append(
+        Paragraph(
+            f"Confidence: {evaluation['confidence']}%",
+            styles["BodyText"]
+        )
+    )
+    story.append(Spacer(1,15))
+    story.append(
+        Paragraph(
+            "<b>ATS Resume Analysis</b>",
+            styles["Heading2"]
+        )
+    )
+    story.append(
+        Paragraph(
+            f"ATS Score: {ats_result['ats_score']}%",
+            styles["BodyText"]
+        )
+    )
+    story.append(Spacer(1,10))
+    story.append(
+        Paragraph(
+            "<b>Resume Summary</b>",
+            styles["Heading3"]
+        )
+    ) 
+    story.append(
+        Paragraph(
+            ats_result["resume_summary"],
+            styles["BodyText"]
+        )
+    )
+    story.append(Spacer(1,15))
+    story.append(
+        Paragraph(
+            "<b>Strengths</b>",
+            styles["Heading2"]
+        )
+    )
+    for strength in evaluation["strengths"]:    
+        story.append(
+            Paragraph(
+                f"• {strength}",
+                styles["BodyText"]
+            )
+        )
+    story.append(Spacer(1,15))
+    story.append(
+        Paragraph(
+            "<b>Areas for Improvement</b>",
+            styles["Heading2"]
+        )
+    )    
+    for weakness in evaluation["weaknesses"]:
+        story.append(
+            Paragraph(
+                f"• {weakness}",
+                styles["BodyText"]
+            )
+        )
+    story.append(Spacer(1,15))
+    story.append(
+        Paragraph(
+            "<b>Overall Feedback</b>",
+            styles["Heading2"]
+        )
+    )
+    story.append(
+        Paragraph(
+            evaluation["feedback"],
+            styles["BodyText"]
+        )
+    )
+    story.append(Spacer(1,15))
+    story.append(
+        Paragraph(
+            "<b>ATS Recommendations</b>",
+            styles["Heading2"]
+        )
+    )
+    for recommendation in ats_result["recommendations"].split("\n"):
+        if recommendation.strip():
+            story.append(
+                Paragraph(
+                    f"• {recommendation}",
+                    styles["BodyText"]
+                )
+            )
+    story.append(Spacer(1,25))
+    story.append(
+        Paragraph(
+            "Generated by HirePrep AI",
+            styles["Italic"]
+        )
+    )
+    document.build(story)
+    buffer.seek(0)
+    return buffer
 
 @app.route("/")
 def index():
@@ -62,6 +246,13 @@ def login():
         # Store user information in session
         session["user_id"] = user["user_id"]
         session["name"] = user["full_name"]
+
+        if user["email"] == "admin@hireprep.ai":       
+            session["is_admin"] = True 
+        else:        
+            session["is_admin"] = False
+        print("Logged in email:", user["email"])
+        print("is_admin =", session["is_admin"])
 
         flash("Login successful!")
 
@@ -157,18 +348,36 @@ def dashboard():
             session["user_id"]
         )
 
-        interviews = get_interview_history(
-            session["user_id"]
-        )
 
         recent_interviews = get_recent_interviews(
             session["user_id"]
         )
+        last_5_scores = []
+        improvement = 0
+
+        for interview in recent_interviews[:5]:
+            last_5_scores.append(interview["score"])
+        
+        if len(last_5_scores) >= 2:
+            improvement = last_5_scores[0] - last_5_scores[1]
+
+        latest_score = 0
+        latest_evaluation = None
+
+        
+        if recent_interviews:
+            latest_score = recent_interviews[0]["score"]
+        if "interview" in session and "evaluation" in session["interview"]:
+            latest_evaluation = session["interview"]["evaluation"]
 
         return render_template(
             "dashboard.html",
             statistics=statistics,
-            recent_interviews=recent_interviews
+            recent_interviews=recent_interviews,
+            latest_score=latest_score,
+            latest_evaluation=latest_evaluation,
+            last_5_scores=last_5_scores,
+            improvement=improvement
         )
 
     except Exception as e:
@@ -177,7 +386,29 @@ def dashboard():
 
         return redirect(url_for("login"))
     
-
+@app.route("/admin")
+def admin():
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    if not session.get("is_admin", False):
+        flash("Access denied. Admins only.")
+        return redirect(url_for("dashboard"))
+    total_users = get_total_users()
+    total_interviews = get_total_interviews()
+    total_ats = get_total_ats()
+    average_score = get_average_interview_score()
+    recent_users = get_recent_users()
+    recent_interviews = get_recent_interviews_admin()
+    return render_template(
+        "admin.html",
+        total_users=total_users,
+        total_interviews=total_interviews,
+        total_ats=total_ats,
+        average_score=average_score,
+        recent_users=recent_users,
+        recent_interviews=recent_interviews
+    )
 @app.route("/logout")
 def logout():
 
@@ -204,7 +435,9 @@ def setup():
     role = request.form["role"]
     experience = request.form["experience"]
     difficulty = request.form["difficulty"]
+    interview_type = request.form["interview_type"]
     question_count = int(request.form["questions"])
+
  # Read uploaded PDF
     resume = request.files["resume"]
     # Check if user selected a file
@@ -224,22 +457,36 @@ def setup():
 
     # Extract text from uploaded resume
     resume_text = extract_text_from_pdf(file_path)
-    # Generate AI interview questions
+    ats_result = generate_ats_analysis(
+            resume_text=resume_text,
+            role=role
+        )
+    session["resume_text"] = resume_text
+    save_ats_result(
+        user_id=session["user_id"],
+        job_role=role,
+        ats_score=ats_result["ats_score"],
+        summary=ats_result["summary"],
+        strengths="\n".join(ats_result["strengths"]),
+        missing_keywords="\n".join(ats_result["missing_keywords"]),
+        recommendations="\n".join(ats_result["recommendations"])
+    )
+          # Generate AI interview questions
     questions = generate_interview_questions(
         resume_text=resume_text,
         role=role,
         experience=experience,
         difficulty=difficulty,
+        interview_type=interview_type,
         question_count=question_count
     )
-    
     # Save interview configuration in session
     session["interview"] = {
         "role": role,
         "experience": experience,
         "difficulty": difficulty,
+        "interview_type": interview_type,
         "question_count": question_count,
-        "resume_text": resume_text,
         "questions": questions,
         "current_question": 0,
         "answers": []
@@ -249,8 +496,27 @@ def setup():
 
     flash("Interview setup completed successfully.")
     
-    return redirect(url_for("interview"))
+    return render_template(
+        "ats_result.html",
+        ats=ats_result
+    )
     
+@app.route("/ats")
+def ats():
+
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+
+    if "ats_result" not in session:
+        flash("Please analyze a resume first.")
+        return redirect(url_for("setup"))
+
+    return render_template(
+        "ats_result.html",
+        ats=session["ats_result"]
+    )
+
 @app.route("/interview", methods=["GET", "POST"])
 def interview():
 
@@ -286,7 +552,7 @@ def interview():
 
         if session["interview"]["current_question"] >= len(session["interview"]["questions"]):
            evaluation = generate_interview_evaluation(
-               resume_text=session["interview"]["resume_text"],
+               resume_text=session["resume_text"],
                role=session["interview"]["role"],
                experience=session["interview"]["experience"],
                difficulty=session["interview"]["difficulty"],
@@ -301,7 +567,7 @@ def interview():
                user_id=session["user_id"],
                role=session["interview"]["role"],
                experience=session["interview"]["experience"],
-               score=evaluation["score"],
+               score=evaluation["overall_score"],
                feedback=evaluation["feedback"]
            )
        
@@ -353,7 +619,7 @@ def result():
         "difficulty": session["interview"]["difficulty"],
         "question_count": session["interview"]["question_count"],
         "answers": session["interview"]["answers"],
-        "score": session["interview"]["evaluation"]["score"]
+        "overall_score": session["interview"]["evaluation"]["overall_score"]
     }
 
     evaluation = session["interview"]["evaluation"]
@@ -363,6 +629,42 @@ def result():
         interview=interview_summary,
         evaluation=evaluation
     )
+
+@app.route("/download-report")
+def download_report():
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    if "interview" not in session:
+        flash("No interview found.")
+        return redirect(url_for("dashboard"))
+    if "evaluation" not in session["interview"]:
+        flash("Interview evaluation not found.")
+        return redirect(url_for("dashboard"))
+    ats_result = get_latest_ats_result(session["user_id"])
+    if ats_result is None:
+        flash("ATS report not found.")
+        return redirect(url_for("dashboard"))
+    interview = {
+        "name": session["name"],
+        "role": session["interview"]["role"],
+        "experience": session["interview"]["experience"],
+        "difficulty": session["interview"]["difficulty"],
+        "interview_type": session["interview"]["interview_type"],
+        "overall_score": session["interview"]["evaluation"]["overall_score"]
+    }
+    pdf = generate_pdf_report(
+        interview,
+        session["interview"]["evaluation"],
+        ats_result
+    )
+    return send_file(
+        pdf,
+        as_attachment=True,
+        download_name="HirePrep_AI_Report.pdf",
+        mimetype="application/pdf"
+    ) 
+
 @app.route("/new_interview")
 def new_interview():
 

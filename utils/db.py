@@ -210,3 +210,193 @@ def get_profile_summary(user_id):
         "profile": profile,
         "statistics": statistics
     }
+def save_ats_result(
+    user_id,
+    job_role,
+    ats_score,
+    summary,
+    strengths,
+    missing_keywords,
+    recommendations
+):
+    connection = get_db_connection()
+    cursor = connection.cursor()
+    query = """
+    INSERT INTO resume_analysis
+    (
+        user_id,
+        job_role,
+        ats_score,
+        resume_summary,
+        strengths,
+        missing_keywords,
+        recommendations
+    )
+    VALUES
+    (%s, %s, %s, %s, %s, %s, %s)
+    """
+    cursor.execute(
+        query,
+        (
+            user_id,
+            job_role,
+            ats_score,
+            summary,
+            strengths,
+            missing_keywords,
+            recommendations
+        )
+    )
+    connection.commit()
+    cursor.close()
+    connection.close()
+
+def get_total_users():
+
+    connection = get_db_connection()
+
+    cursor = connection.cursor(dictionary=True)
+
+    cursor.execute(
+        "SELECT COUNT(*) AS total FROM users"
+    )
+
+    result = cursor.fetchone()
+
+    cursor.close()
+    connection.close()
+
+    return result["total"]
+
+def get_total_interviews():
+
+    connection = get_db_connection()
+
+    cursor = connection.cursor(dictionary=True)
+
+    cursor.execute(
+        "SELECT COUNT(*) AS total FROM interviews"
+    )
+
+    result = cursor.fetchone()
+
+    cursor.close()
+    connection.close()
+
+    return result["total"]
+
+def get_total_ats():
+
+    connection = get_db_connection()
+
+    cursor = connection.cursor(dictionary=True)
+
+    cursor.execute(
+        "SELECT COUNT(*) AS total FROM resume_analysis"
+    )
+
+    result = cursor.fetchone()
+
+    cursor.close()
+    connection.close()
+
+    return result["total"]
+
+def get_average_interview_score():
+
+    connection = get_db_connection()
+
+    cursor = connection.cursor(dictionary=True)
+
+    cursor.execute(
+        """
+        SELECT
+        ROUND(AVG(score),2) AS average_score
+        FROM interviews
+        """
+    )
+
+    result = cursor.fetchone()
+
+    cursor.close()
+    connection.close()
+
+    return result["average_score"] or 0
+
+def get_recent_users():
+
+    connection = get_db_connection()
+
+    cursor = connection.cursor(dictionary=True)
+
+    cursor.execute(
+        """
+        SELECT
+            full_name,
+            email
+        FROM users
+        ORDER BY user_id DESC
+        LIMIT 5
+        """
+    )
+
+    result = cursor.fetchall()
+
+    cursor.close()
+    connection.close()
+
+    return result
+def get_recent_interviews_admin():
+
+    connection = get_db_connection()
+
+    cursor = connection.cursor(dictionary=True)
+
+    cursor.execute(
+        """
+        SELECT
+            interview_role,
+            interview_level,
+            score,
+            interview_date
+        FROM interviews
+        ORDER BY interview_date DESC
+        LIMIT 5
+        """
+    )
+
+    result = cursor.fetchall()
+
+    cursor.close()
+    connection.close()
+
+    return result
+
+def get_latest_ats_result(user_id):
+
+    connection = get_db_connection()
+
+    cursor = connection.cursor(dictionary=True)
+
+    cursor.execute(
+        """
+        SELECT
+            ats_score,
+            resume_summary,
+            strengths,
+            missing_keywords,
+            recommendations
+        FROM resume_analysis
+        WHERE user_id = %s
+        ORDER BY analysis_id DESC
+        LIMIT 1
+        """,
+        (user_id,)
+    )
+
+    result = cursor.fetchone()
+
+    cursor.close()
+    connection.close()
+
+    return result
