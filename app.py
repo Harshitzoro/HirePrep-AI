@@ -369,7 +369,7 @@ def dashboard():
             latest_score = recent_interviews[0]["score"]
         if "interview" in session and "evaluation" in session["interview"]:
             latest_evaluation = session["interview"]["evaluation"]
-
+        
         return render_template(
             "dashboard.html",
             statistics=statistics,

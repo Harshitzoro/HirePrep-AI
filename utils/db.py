@@ -134,7 +134,7 @@ def get_dashboard_statistics(user_id):
 
     return statistics
 
-def get_recent_interviews(user_id, limit=3):
+def get_recent_interviews(user_id, limit=5):
     """
     Fetch the most recent interviews for the dashboard.
     """
@@ -154,7 +154,7 @@ def get_recent_interviews(user_id, limit=3):
         DATE_FORMAT(interview_date, '%d %b %Y %h:%i %p') AS interview_date
     FROM interviews
     WHERE user_id = %s
-    ORDER BY interview_date DESC
+    ORDER BY interview_id DESC
     LIMIT %s
     """
 
